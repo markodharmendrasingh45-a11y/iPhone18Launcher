@@ -13,6 +13,61 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Fix Android 11 Compatibility and Add App Icon
+        run: |
+          python3 - << 'EOF'
+          import os, struct, zlib
+
+          os.makedirs("app/src/main/res/mipmap-xhdpi", exist_ok=True)
+          os.makedirs("app/src/main/res/values", exist_ok=True)
+
+          w, h = 192, 192
+          raw = bytearray()
+          for y in range(h):
+              raw.append(0)
+              for x in range(w):
+                  dx, dy = (x - w/2) / (w/2), (y - h/2) / (h/2)
+                  d = (dx*dx + dy*dy) ** 0.5
+                  r = int(max(10, min(255, 20 + (1 - y/h)*40)))
+                  g = int(max(20, min(255, 90 + (1 - d)*120)))
+                  b = int(max(40, min(255, 180 + (1 - d)*75)))
+                  raw.extend([r, g, b, 255])
+
+          def chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+
+          png = b"\x89PNG\r\n\x1a\n"
+          png += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+          png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+          png += chunk(b"IEND", b"")
+
+          with open("app/src/main/res/mipmap-xhdpi/ic_launcher.png", "wb") as f:
+              f.write(png)
+
+          with open("app/src/main/res/values/strings.xml", "w") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">iPhone 18 Launcher</string>\n</resources>\n')
+
+          with open("app/build.gradle", "r") as f:
+              gradle_txt = f.read()
+          gradle_txt = gradle_txt.replace("compileSdk 34", "compileSdk 33")
+          gradle_txt = gradle_txt.replace("minSdk 24", "minSdk 23")
+          gradle_txt = gradle_txt.replace("targetSdk 34", "targetSdk 30")
+          gradle_txt = gradle_txt.replace("versionCode 1", "versionCode 2")
+          gradle_txt = gradle_txt.replace('versionName "1.0"', 'versionName "1.1"')
+          with open("app/build.gradle", "w") as f:
+              f.write(gradle_txt)
+
+          with open("app/src/main/AndroidManifest.xml", "r") as f:
+              manifest_txt = f.read()
+          if "android:icon=" not in manifest_txt:
+              manifest_txt = manifest_txt.replace(
+                  'android:label="iPhone 18 Launcher"',
+                  'android:label="@string/app_name"\n        android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher"'
+              )
+          with open("app/src/main/AndroidManifest.xml", "w") as f:
+              f.write(manifest_txt)
+          EOF
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -30,5 +85,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: iPhone18Launcher-APK
+          name: iPhone18Launcher-v2-APK
           path: app/build/outputs/apk/debug/app-debug.apk
