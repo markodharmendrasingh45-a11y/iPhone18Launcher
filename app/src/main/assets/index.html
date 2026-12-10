@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>iPhone 18 Pro Max Launcher</title>
+<style>
+:root{
+  --glass:rgba(255,255,255,0.14);
+  --glass-dark:rgba(18,20,28,0.72);
+  --border:rgba(255,255,255,0.22);
+  --accent:#0A84FF;
+  --green:#30D158;
+  --red:#FF453A;
+  --orange:#FF9F0A;
+  --text:#FFFFFF;
+  --sub:rgba(255,255,255,0.65);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--text);}
+#wallpaper{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(circle at 20% 18%, #1e4b9e 0%, transparent 48%),
+    radial-gradient(circle at 82% 28%, #7b2cbf 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, #0077b6 0%, transparent 55%),
+    linear-gradient(160deg, #050816 0%, #0d1326 50%, #05070e 100%);
+  transition:background .4s ease;
+}
+#wallpaper.gold{
+  background:
+    radial-gradient(circle at 20% 20%, #b07d38 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, #5c3d1e 0%, transparent 55%),
+    linear-gradient(160deg,#120d08 0%,#261b10 55%,#0b0907 100%);
+}
+#wallpaper.emerald{
+  background:
+    radial-gradient(circle at 25% 20%, #0b8457 0%, transparent 50%),
+    radial-gradient(circle at 80% 75%, #065a82 0%, transparent 55%),
+    linear-gradient(160deg,#041311 0%,#072226 55%,#030b0d 100%);
+}
+
+/* Status Bar & Waterdrop Dynamic Island */
+.status-bar{
+  position:fixed;top:0;left:0;right:0;height:44px;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 16px 0;font-size:13px;font-weight:600;
+}
+.sb-left{display:flex;align-items:center;gap:6px;min-width:72px;}
+.sb-right{display:flex;align-items:center;gap:6px;min-width:84px;justify-content:flex-end;}
+.island{
+  position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:60;
+  background:#000;border:1px solid rgba(255,255,255,0.16);
+  border-radius:22px;height:30px;min-width:116px;padding:0 12px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.55);
+  transition:all .3s cubic-bezier(.2,.9,.3,1.2);font-size:12px;
+}
+.island.expanded{min-width:250px;height:44px;border-radius:26px;}
+.island-dot{width:8px;height:8px;border-radius:50%;background:#30D158;box-shadow:0 0 8px #30D158;}
+.bat-pill{
+  display:inline-flex;align-items:center;gap:3px;
+  background:rgba(255,255,255,0.16);padding:2px 6px;border-radius:8px;font-size:11px;
+}
+
+/* Home Pages Container */
+.pages{
+  position:fixed;inset:50px 0 108px 0;z-index:10;
+  display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.pages::-webkit-scrollbar{display:none;}
+.page{
+  flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;
+  padding:8px 16px 12px;overflow-y:auto;scrollbar-width:none;
+}
+.page::-webkit-scrollbar{display:none;}
+
+/* Glass Widgets */
+.widget-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.widget{
+  background:var(--glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--border);border-radius:22px;padding:12px 14px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+}
+.w-label{font-size:11px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.w-big{font-size:26px;font-weight:700;margin-top:4px;}
+.w-sub{font-size:12px;color:var(--sub);margin-top:2px;}
+
+/* Search Bar */
+.search-box{
+  background:rgba(255,255,255,0.15);backdrop-filter:blur(18px);
+  border:1px solid var(--border);border-radius:16px;padding:10px 14px;
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;
+}
+.search-box input{
+  background:transparent;border:none;outline:none;color:#fff;font-size:14px;width:100%;
+}
+.search-box input::placeholder{color:rgba(255,255,255,0.65);}
+
+/* App Grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;}
+.app-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.app-item:active .app-icon{transform:scale(0.88);}
+.app-icon{
+  width:58px;height:58px;border-radius:15px;
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.22);
+  box-shadow:0 6px 16px rgba(0,0,0,0.32);
+  overflow:hidden;transition:transform .12s ease;
+}
+.app-icon img{width:100%;height:100%;object-fit:cover;}
+.app-name{
+  font-size:11px;text-align:center;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.8);
+  max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ic-phone{background:linear-gradient(180deg,#4cd964,#22b53b);}
+.ic-msg{background:linear-gradient(180deg,#5ef273,#28cd41);}
+.ic-cam{background:linear-gradient(180deg,#525660,#26282e);}
+.ic-set{background:linear-gradient(180deg,#8e94a0,#4c5059);}
+.ic-store{background:linear-gradient(180deg,#2fa4ff,#0066ff);}
+.ic-calc{background:linear-gradient(180deg,#3a3a3c,#1c1c1e);}
+.ic-notes{background:linear-gradient(180deg,#ffd60a,#ff9f0a);color:#111;}
+.ic-wa{background:linear-gradient(180deg,#39e368,#128c7e);}
+.ic-yt{background:linear-gradient(180deg,#ff3b30,#c8102e);}
+.ic-chrome{background:linear-gradient(180deg,#4285f4,#1a73e8);}
+.ic-gal{background:linear-gradient(135deg,#ff9f0a,#ff375f,#5e5ce6);}
+
+/* Page Dots + Dock + Recent Button */
+.page-dots{
+  position:fixed;bottom:94px;left:0;right:0;z-index:20;
+  display:flex;justify-content:center;gap:7px;pointer-events:none;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.35);}
+.dot.active{background:#fff;width:16px;border-radius:4px;}
+
+.dock-wrap{
+  position:fixed;bottom:18px;left:14px;right:14px;z-index:30;
+  display:flex;align-items:center;gap:10px;
+}
+.recent-btn{
+  width:44px;height:44px;border-radius:16px;flex-shrink:0;
+  background:rgba(255,255,255,0.18);backdrop-filter:blur(22px);
+  border:1px solid var(--border);color:#fff;font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+}
+.dock{
+  flex:1;height:70px;border-radius:26px;padding:0 12px;
+  background:rgba(255,255,255,0.16);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.dock .app-icon{width:52px;height:52px;font-size:24px;}
+.home-bar{
+  position:fixed;bottom:5px;left:50%;transform:translateX(-50%);z-index:95;
+  width:128px;height:5px;border-radius:4px;background:rgba(255,255,255,0.85);
+}
+
+/* Fullscreen Overlays (Settings, App Store, Control Center, Recents, Phone, Calc) */
+.sheet{
+  position:fixed;inset:0;z-index:80;background:#000;
+  display:none;flex-direction:column;
+  padding-top:44px;padding-bottom:18px;
+}
+.sheet.open{display:flex;animation:fadeUp .22s ease;}
+.sheet.glass-sheet{
+  background:rgba(12,15,24,0.82);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+.nav-head{
+  min-height:52px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;
+}
+.nav-back{color:var(--accent);font-size:16px;font-weight:600;min-width:68px;cursor:pointer;}
+.nav-title{font-size:17px;font-weight:700;text-align:center;flex:1;}
+.nav-right{min-width:68px;text-align:right;color:var(--accent);font-size:15px;font-weight:600;}
+
+.scroll-body{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 16px 40px;
+}
+
+/* iOS Grouped List (Zero Overlap Guaranteed) */
+.ios-section-title{
+  font-size:12px;color:var(--sub);text-transform:uppercase;
+  margin:14px 8px 6px;letter-spacing:.4px;
+}
+.ios-group{
+  background:rgba(28,28,32,0.92);border:1px solid rgba(255,255,255,0.09);
+  border-radius:16px;overflow:hidden;margin-bottom:14px;
+}
+.ios-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:52px;padding:12px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  cursor:pointer;
+}
+.ios-row:last-child{border-bottom:none;}
+.ios-row:active{background:rgba(255,255,255,0.08);}
+.row-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+.row-ico{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.row-text{display:flex;flex-direction:column;min-width:0;}
+.row-title{font-size:15px;font-weight:500;color:#fff;line-height:1.3;word-break:break-word;}
+.row-sub{font-size:12px;color:var(--sub);margin-top:2px;}
+.row-right{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px;flex-shrink:0;}
+
+/* iOS Switch */
+.switch{
+  width:48px;height:28px;border-radius:16px;background:rgba(255,255,255,0.22);
+  position:relative;transition:background .2s;flex-shrink:0;
+}
+.switch.on{background:var(--green);}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;
+  border-radius:50%;background:#fff;transition:transform .2s;
+}
+.switch.on::after{transform:translateX(20px);}
+
+/* Control Center Grid */
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.cc-card{
+  background:rgba(255,255,255,0.13);border:1px solid var(--border);
+  border-radius:22px;padding:14px;
+}
+.cc-toggles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cc-btn{
+  height:48px;border-radius:16px;background:rgba(255,255,255,0.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:11px;gap:2px;cursor:pointer;
+}
+.cc-btn.on{background:var(--accent);}
+.cc-btn.green.on{background:var(--green);}
+.cc-btn.orange.on{background:var(--orange);color:#000;}
+.slider-wrap{margin-top:10px;}
+.slider-label{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:6px;}
+input[type=range]{width:100%;accent-color:#fff;height:28px;}
+
+/* Recent Apps Cards */
+.recent-list{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 20px;align-items:center;}
+.recent-card{
+  flex:0 0 210px;height:340px;border-radius:26px;
+  background:linear-gradient(160deg,rgba(255,255,255,0.16),rgba(255,255,255,0.06));
+  border:1px solid var(--border);padding:14px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.clear-all-btn{
+  margin:10px auto 0;padding:12px 28px;border-radius:24px;
+  background:rgba(255,69,58,0.88);color:#fff;font-size:15px;font-weight:700;border:none;
+}
+
+/* App Store Cards */
+.store-card{
+  display:flex;align-items:center;gap:12px;padding:12px;
+  background:rgba(28,28,32,0.92);border-radius:16px;margin-bottom:10px;
+  border:1px solid rgba(255,255,255,0.08);
+}
+.store-ico{width:48px;height:48px;border-radius:12px;overflow:hidden;background:#222;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.store-ico img{width:100%;height:100%;object-fit:cover;}
+.get-btn{
+  padding:6px 16px;border-radius:16px;background:rgba(10,132,255,0.2);
+  color:#4da6ff;font-weight:700;font-size:13px;border:none;flex-shrink:0;
+}
+
+/* Toast */
+.toast{
+  position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:120;
+  background:rgba(20,22,30,0.94);border:1px solid var(--border);
+  padding:8px 16px;border-radius:20px;font-size:13px;display:none;
+}
+</style>
+</head>
+<body>
+<div id="wallpaper"></div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <div class="sb-left" onclick="openControlCenter()">
+    <span id="sbTime">9:41</span>
+  </div>
+  <div class="sb-right" onclick="openControlCenter()">
+    <span>5G</span>
+    <span class="bat-pill" id="sbBat">85%</span>
+  </div>
+</div>
+
+<!-- Waterdrop Dynamic Island -->
+<div class="island" id="island" onclick="toggleIsland()">
+  <span class="island-dot"></span>
+  <span id="islandText">iPhone 18</span>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Home Screen Pages -->
+<div class="pages" id="pages" onscroll="updateDots()">
+  <!-- Page 1: iPhone 18 Main Home -->
+  <div class="page">
+    <div class="widget-row">
+      <div class="widget" onclick="openSettings()">
+        <div class="w-label" id="wDay">THURSDAY</div>
+        <div class="w-big" id="wDate">10</div>
+        <div class="w-sub">iPhone 18 Pro Max</div>
+      </div>
+      <div class="widget" onclick="openControlCenter()">
+        <div class="w-label">BATTERY</div>
+        <div class="w-big" id="wBat">85%</div>
+        <div class="w-sub" id="wBatStatus">Infinix Hot 10 Play</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="app-item" onclick="launchByKey('phone','Phone')"><div class="app-icon ic-phone">📞</div><div class="app-name">Phone</div></div>
+      <div class="app-item" onclick="launchByKey('message','Messages')"><div class="app-icon ic-msg">💬</div><div class="app-name">Messages</div></div>
+      <div class="app-item" onclick="openRealCamera()"><div class="app-icon ic-cam">📷</div><div class="app-name">Camera</div></div>
+      <div class="app-item" onclick="openSettings()"><div class="app-icon ic-set">⚙️</div><div class="app-name">Settings</div></div>
+
+      <div class="app-item" onclick="openAppStore()"><div class="app-icon ic-store">🅰️</div><div class="app-name">App Store</div></div>
+      <div class="app-item" onclick="launchByKey('whatsapp','WhatsApp')"><div class="app-icon ic-wa">💚</div><div class="app-name">WhatsApp</div></div>
+      <div class="app-item" onclick="launchByKey('youtube','YouTube')"><div class="app-icon ic-yt">▶️</div><div class="app-name">YouTube</div></div>
+      <div class="app-item" onclick="launchByKey('chrome','Safari')"><div class="app-icon ic-chrome">🧭</div><div class="app-name">Safari</div></div>
+
+      <div class="app-item" onclick="launchByKey('gallery','Photos')"><div class="app-icon ic-gal">🌸</div><div class="app-name">Photos</div></div>
+      <div class="app-item" onclick="openCalc()"><div class="app-icon ic-calc">🧮</div><div class="app-name">Calculator</div></div>
+      <div class="app-item" onclick="openNotes()"><div class="app-icon ic-notes">📝</div><div class="app-name">Notes</div></div>
+      <div class="app-item" onclick="openControlCenter()"><div class="app-icon">🎛️</div><div class="app-name">Controls</div></div>
+    </div>
+  </div>
+
+  <!-- Page 2: All Real Android Apps (App Library) -->
+  <div class="page">
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="appSearch" type="text" placeholder="Search all phone apps..." oninput="renderInstalledApps()">
+    </div>
+    <div class="grid" id="allAppsGrid"></div>
+  </div>
+</div>
+
+<!-- Page Dots -->
+<div class="page-dots">
+  <div class="dot active" id="dot0"></div>
+  <div class="dot" id="dot1"></div>
+</div>
+
+<!-- Dock + Recent Button -->
+<div class="dock-wrap">
+  <button class="recent-btn" onclick="openRecents()" title="Recent Apps">⧉</button>
+  <div class="dock">
+    <div class="app-item" onclick="launchByKey('phone','Phone')"><div class="app-icon ic-phone">📞</div></div>
+    <div class="app-item" onclick="launchByKey('whatsapp','WhatsApp')"><div class="app-icon ic-wa">💚</div></div>
+    <div class="app-item" onclick="openRealCamera()"><div class="app-icon ic-cam">📷</div></div>
+    <div class="app-item" onclick="openSettings()"><div class="app-icon ic-set">⚙️</div></div>
+  </div>
+</div>
+<div class="home-bar" onclick="goHome()" ondblclick="openRecents()"></div>
+
+<!-- CONTROL CENTER -->
+<div class="sheet glass-sheet" id="ccSheet">
+  <div class="nav-head">
+    <div class="nav-back" onclick="closeSheet('ccSheet')">‹ Home</div>
+    <div class="nav-title">Control Center</div>
+    <div class="nav-right" onclick="closeSheet('ccSheet');openSettings()">Settings</div>
+  </div>
+  <div class="scroll-body">
+    <div class="cc-grid">
+      <div class="cc-card cc-toggles">
+        <div class="cc-btn on" id="tWifi" onclick="toggleCC(this,'Wi-Fi')"><span>📶</span>Wi-Fi</div>
+        <div class="cc-btn on" id="tBt" onclick="toggleCC(this,'Bluetooth')"><span>🔵</span>BT</div>
+        <div class="cc-btn green on" id="tData" onclick="toggleCC(this,'Mobile Data')"><span>📡</span>5G</div>
+        <div class="cc-btn orange" id="tAir" onclick="toggleCC(this,'Airplane')"><span>✈️</span>Air</div>
+      </div>
+      <div class="cc-card cc-toggles">
+        <div class="cc-btn orange" id="tTorch" onclick="toggleRealTorch(this)"><span>🔦</span>Torch</div>
+        <div class="cc-btn" onclick="openRealCamera()"><span>📷</span>Camera</div>
+        <div class="cc-btn" onclick="closeSheet('ccSheet');openSettings()"><span>⚙️</span>iOS Set</div>
+        <div class="cc-btn" onclick="closeSheet('ccSheet');openRecents()"><span>⧉</span>Recents</div>
+      </div>
+    </div>
+
+    <div class="cc-card" style="margin-bottom:12px;">
+      <div class="slider-wrap">
+        <div class="slider-label"><span>☀️ Brightness</span><span id="briVal">75%</span></div>
+        <input type="range" min="5" max="100" value="75" oninput="setRealBrightness(this.value)">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-label"><span>🔊 Media Volume</span><span id="volVal">70%</span></div>
+        <input type="range" min="0" max="100" value="70" oninput="setRealVolume(this.value)">
+      </div>
+    </div>
+
+    <div class="ios-group">
+      <div class="ios-row" onclick="openAndroidSystem('default_home')">
+        <div class="row-left"><div class="row-ico" style="background:#0A84FF;">🏠</div><div class="row-text"><div class="row-title">Set as Default Home Launcher</div><div class="row-sub">Apply permanently on Infinix</div></div></div>
+        <div class="row-right">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEEP MULTI-LEVEL IPHONE SETTINGS -->
+<div class="sheet" id="settingsSheet">
+  <div class="nav-head">
+    <div class="nav-back" id="setBackBtn" onclick="settingsBack()">‹ Home</div>
+    <div class="nav-title" id="setTitle">Settings</div>
+    <div class="nav-right"></div>
+  </div>
+  <div class="scroll-body" id="settingsBody"></div>
+</div>
+
+<!-- IOS APP STORE (SHOWS REAL PHONE APPS IN APP STORE THEME) -->
+<div class="sheet" id="storeSheet">
+  <div class="nav-head">
+    <div class="nav-back" onclick="closeSheet('storeSheet')">‹ Home</div>
+    <div class="nav-title">App Store</div>
+    <div class="nav-right" onclick="launchByKey('play store','Play Store')">Play</div>
+  </div>
+  <div class="scroll-body">
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="storeSearch" type="text" placeholder="Search apps & games..." oninput="renderAppStore()">
+    </div>
+    <div id="storeList"></div>
+  </div>
+</div>
+
+<!-- RECENT APPS SWITCHER (1-CLICK CLEAR ALL) -->
+<div class="sheet glass-sheet" id="recentsSheet">
+  <div class="nav-head">
+    <div class="nav-back" onclick="closeSheet('recentsSheet')">‹ Home</div>
+    <div class="nav-title">Recent Apps</div>
+    <div class="nav-right" id="recentCount">0</div>
+  </div>
+  <div class="scroll-body" style="display:flex;flex-direction:column;justify-content:center;">
+    <div class="recent-list" id="recentList"></div>
+    <button class="clear-all-btn" onclick="clearAllRecents()">✕ Clear All Background Apps</button>
+  </div>
+</div>
+
+<!-- SIMPLE IOS CALCULATOR -->
+<div class="sheet" id="calcSheet">
+  <div class="nav-head">
+    <div class="nav-back" onclick="closeSheet('calcSheet')">‹ Home</div>
+    <div class="nav-title">Calculator</div>
+    <div class="nav-right"></div>
+  </div>
+  <div class="scroll-body" style="display:flex;flex-direction:column;justify-content:flex-end;gap:12px;">
+    <div id="calcDisp" style="font-size:52px;text-align:right;padding:12px;font-weight:300;overflow:hidden;">0</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;" id="calcKeys"></div>
+  </div>
+</div>
+
+<!-- SIMPLE IOS NOTES -->
+<div class="sheet" id="notesSheet">
+  <div class="nav-head">
+    <div class="nav-back" onclick="closeSheet('notesSheet')">‹ Home</div>
+    <div class="nav-title">Notes</div>
+    <div class="nav-right" onclick="saveNote()">Save</div>
+  </div>
+  <div class="scroll-body">
+    <textarea id="noteText" style="width:100%;height:70vh;background:#1c1c1e;color:#fff;border:none;border-radius:16px;padding:14px;font-size:16px;outline:none;" placeholder="Write your note here..."></textarea>
+  </div>
+</div>
+
+<script>
+let installedApps = [];
+let recentApps = [
+  {name:'Settings', type:'internal', action:()=>openSettings()},
+  {name:'App Store', type:'internal', action:()=>openAppStore()}
+];
+let settingsStack = ['root'];
+let state = {
+  wifi:true, bt:true, sim1:true, sim2:true, hotspot:false,
+  nightShift:false, dynamicIsland:true, haptics:true, faceId:true,
+  wallpaper:'default', torch:false
+};
+
+function hasBridge(){ return typeof window.AndroidBridge !== 'undefined'; }
+function haptic(ms){ if(state.haptics && hasBridge()) try{AndroidBridge.vibrate(ms||18);}catch(e){} }
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>t.style.display='none',1800);
+}
+
+function updateClockAndBattery(){
+  const now=new Date();
+  let h=now.getHours(), m=String(now.getMinutes()).padStart(2,'0');
+  h=h%12||12;
+  document.getElementById('sbTime').textContent=h+':'+m;
+  const days=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  document.getElementById('wDay').textContent=days[now.getDay()];
+  document.getElementById('wDate').textContent=now.getDate();
+  if(hasBridge()){
+    try{
+      const b=JSON.parse(AndroidBridge.getBatteryInfo());
+      const txt=(b.level||80)+'%'+(b.charging?' ⚡':'');
+      document.getElementById('sbBat').textContent=txt;
+      document.getElementById('wBat').textContent=txt;
+      document.getElementById('wBatStatus').textContent=b.charging?'Charging':'Infinix Hot 10 Play';
+    }catch(e){}
+  }
+}
+
+function toggleIsland(){
+  haptic(15);
+  const el=document.getElementById('island');
+  el.classList.toggle('expanded');
+  document.getElementById('islandText').textContent=el.classList.contains('expanded')?'iPhone 18 Pro Max • Active':'iPhone 18';
+}
+
+function updateDots(){
+  const p=document.getElementById('pages');
+  const idx=Math.round(p.scrollLeft/p.clientWidth);
+  document.getElementById('dot0').classList.toggle('active',idx===0);
+  document.getElementById('dot1').classList.toggle('active',idx===1);
+}
+
+function loadInstalledApps(){
+  if(hasBridge()){
+    try{
+      installedApps=JSON.parse(AndroidBridge.getInstalledApps())||[];
+    }catch(e){ installedApps=[]; }
+  }
+  renderInstalledApps();
+  renderAppStore();
+}
+
+function renderInstalledApps(){
+  const q=(document.getElementById('appSearch').value||'').toLowerCase();
+  const grid=document.getElementById('allAppsGrid');
+  const list=installedApps.filter(a=>a.name.toLowerCase().includes(q));
+  if(!list.length){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--sub);padding:24px;">Loading phone apps...</div>';
+    return;
+  }
+  grid.innerHTML=list.map(a=>`
+    <div class="app-item" onclick="launchPkg('${a.pkg}','${a.name.replace(/'/g,'')}')">
+      <div class="app-icon">${a.icon?'<img src="'+a.icon+'">':'📱'}</div>
+      <div class="app-name">${a.name}</div>
+    </div>
+  `).join('');
+}
+
+function addRecent(name, pkg, action){
+  recentApps=recentApps.filter(r=>r.name!==name);
+  recentApps.unshift({name, pkg, action});
+  if(recentApps.length>12) recentApps.pop();
+}
+
+function launchPkg(pkg, name){
+  haptic(15);
+  addRecent(name, pkg, null);
+  if(hasBridge()){
+    if(!AndroidBridge.openApp(pkg)) toast('Could not open '+name);
+  }else{
+    toast('Opening '+name);
+  }
+}
+
+function launchByKey(key, label){
+  haptic(15);
+  addRecent(label, null, ()=>launchByKey(key,label));
+  if(hasBridge()){
+    if(key==='phone'){ AndroidBridge.openDialer(''); return; }
+    if(!AndroidBridge.openAppByName(key)) toast(label+' not installed');
+  }else{
+    toast('Opening '+label);
+  }
+}
+
+function openRealCamera(){
+  haptic(15);
+  addRecent('Camera', null, openRealCamera);
+  if(hasBridge()) AndroidBridge.openCamera();
+  else toast('Opening Camera');
+}
+
+function openAndroidSystem(type){
+  haptic(15);
+  if(hasBridge()) AndroidBridge.openSystemSetting(type);
+  else toast('System setting: '+type);
+}
+
+function toggleCC(el, name){
+  haptic(15);
+  el.classList.toggle('on');
+  toast(name+(el.classList.contains('on')?' ON':' OFF'));
+}
+
+function toggleRealTorch(el){
+  haptic(20);
+  state.torch=!state.torch;
+  el.classList.toggle('on',state.torch);
+  if(hasBridge()) AndroidBridge.toggleFlashlight(state.torch);
+  toast('Flashlight '+(state.torch?'ON':'OFF'));
+}
+
+function setRealBrightness(val){
+  document.getElementById('briVal').textContent=val+'%';
+  if(hasBridge()) AndroidBridge.setBrightness(parseInt(val,10));
+}
+
+function setRealVolume(val){
+  document.getElementById('volVal').textContent=val+'%';
+  if(hasBridge()) AndroidBridge.setVolume(parseInt(val,10));
+}
+
+function openSheet(id){
+  haptic(12);
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+  document.getElementById(id).classList.add('open');
+}
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+function openControlCenter(){ openSheet('ccSheet'); }
+function openAppStore(){ addRecent('App Store',null,openAppStore); renderAppStore(); openSheet('storeSheet'); }
+function openRecents(){ renderRecents(); openSheet('recentsSheet'); }
+function openCalc(){ addRecent('Calculator',null,openCalc); openSheet('calcSheet'); }
+function openNotes(){ addRecent('Notes',null,openNotes); document.getElementById('noteText').value=localStorage.getItem('ios_note')||''; openSheet('notesSheet'); }
+function saveNote(){ localStorage.setItem('ios_note',document.getElementById('noteText').value); toast('Note Saved'); }
+
+function renderAppStore(){
+  const q=(document.getElementById('storeSearch').value||'').toLowerCase();
+  const list=installedApps.filter(a=>a.name.toLowerCase().includes(q));
+  const el=document.getElementById('storeList');
+  if(!list.length){
+    el.innerHTML='<div style="text-align:center;color:var(--sub);padding:24px;">No apps found</div>';
+    return;
+  }
+  el.innerHTML=list.map(a=>`
+    <div class="store-card">
+      <div class="store-ico">${a.icon?'<img src="'+a.icon+'">':'📱'}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="row-title">${a.name}</div>
+        <div class="row-sub">iPhone 18 Liquid Glass Ready</div>
+      </div>
+      <button class="get-btn" onclick="launchPkg('${a.pkg}','${a.name.replace(/'/g,'')}')">OPEN</button>
+    </div>
+  `).join('');
+}
+
+function renderRecents(){
+  const el=document.getElementById('recentList');
+  document.getElementById('recentCount').textContent=recentApps.length;
+  if(!recentApps.length){
+    el.innerHTML='<div style="width:100%;text-align:center;color:var(--sub);padding:40px 0;">No Recent Apps Running</div>';
+    return;
+  }
+  el.innerHTML=recentApps.map((r,i)=>`
+    <div class="recent-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:15px;">${r.name}</strong>
+        <span onclick="removeRecent(${i})" style="padding:4px 9px;border-radius:12px;background:rgba(255,255,255,0.15);">✕</span>
+      </div>
+      <div style="text-align:center;font-size:44px;opacity:.9;">📱</div>
+      <button class="get-btn" style="width:100%;padding:10px;" onclick="reopenRecent(${i})">Open ${r.name}</button>
+    </div>
+  `).join('');
+}
+
+function removeRecent(i){ haptic(15); recentApps.splice(i,1); renderRecents(); }
+function clearAllRecents(){ haptic(30); recentApps=[]; renderRecents(); toast('All Background Apps Cleared'); setTimeout(()=>closeSheet('recentsSheet'),550); }
+function reopenRecent(i){
+  const r=recentApps[i]; closeSheet('recentsSheet');
+  if(!r) return;
+  if(r.pkg) launchPkg(r.pkg,r.name);
+  else if(r.action) r.action();
+}
+
+/* DEEP 3-4 LEVEL IPHONE SETTINGS */
+function openSettings(){
+  addRecent('Settings',null,openSettings);
+  settingsStack=['root'];
+  renderSettingsPage('root');
+  openSheet('settingsSheet');
+}
+function pushSettings(page){
+  haptic(12);
+  settingsStack.push(page);
+  renderSettingsPage(page);
+}
+function settingsBack(){
+  haptic(12);
+  if(settingsStack.length>1){
+    settingsStack.pop();
+    renderSettingsPage(settingsStack[settingsStack.length-1]);
+  }else{
+    closeSheet('settingsSheet');
+  }
+}
+function toggleState(key){
+  haptic(15);
+  state[key]=!state[key];
+  if(key==='dynamicIsland'){
+    document.getElementById('island').style.display=state.dynamicIsland?'flex':'none';
+  }
+  renderSettingsPage(settingsStack[settingsStack.length-1]);
+}
+function setWallpaper(theme){
+  haptic(15);
+  state.wallpaper=theme;
+  const w=document.getElementById('wallpaper');
+  w.className=theme==='default'?'':theme;
+  toast('Wallpaper Updated');
+  renderSettingsPage(settingsStack[settingsStack.length-1]);
+}
+
+function rowNav(ico,bg,title,sub,right,target){
+  return `<div class="ios-row" onclick="pushSettings('${target}')">
+    <div class="row-left">
+      <div class="row-ico" style="background:${bg};">${ico}</div>
+      <div class="row-text"><div class="row-title">${title}</div>${sub?`<div class="row-sub">${sub}</div>`:''}</div>
+    </div>
+    <div class="row-right"><span>${right||''}</span><span>›</span></div>
+  </div>`;
+}
+function rowSwitch(ico,bg,title,sub,key){
+  return `<div class="ios-row" onclick="toggleState('${key}')">
+    <div class="row-left">
+      <div class="row-ico" style="background:${bg};">${ico}</div>
+      <div class="row-text"><div class="row-title">${title}</div>${sub?`<div class="row-sub">${sub}</div>`:''}</div>
+    </div>
+    <div class="switch ${state[key]?'on':''}"></div>
+  </div>`;
+}
+
+function renderSettingsPage(page){
+  const body=document.getElementById('settingsBody');
+  const titleEl=document.getElementById('setTitle');
+  const backEl=document.getElementById('setBackBtn');
+  backEl.textContent=settingsStack.length>1?'‹ Back':'‹ Home';
+  body.scrollTop=0;
+
+  if(page==='root'){
+    titleEl.textContent='Settings';
+    body.innerHTML=`
+      <div class="ios-group">
+        ${rowNav('👤','#0A84FF','Apple Account','iCloud, Media & Purchases','','appleid')}
+      </div>
+      <div class="ios-group">
+        ${rowNav('📶','#0A84FF','Wi-Fi','',state.wifi?'Connected':'Off','wifi')}
+        ${rowNav('🔵','#0A84FF','Bluetooth','',state.bt?'On':'Off','bluetooth')}
+        ${rowNav('📡','#30D158','Cellular / Dual SIM','SIM 1 & SIM 2','','cellular')}
+        ${rowSwitch('🔗','#30D158','Personal Hotspot','Allow others to join','hotspot')}
+      </div>
+      <div class="ios-group">
+        ${rowNav('⚙️','#8E8E93','General','About, Storage, Default Launcher','','general')}
+        ${rowNav('☀️','#0A84FF','Display & Brightness','Wallpaper, Notch Island','','display')}
+        ${rowNav('🔊','#FF2D55','Sounds & Haptics','Volume, Vibration','','sound')}
+        ${rowNav('🔋','#30D158','Battery','Battery Health & Status','','battery')}
+        ${rowNav('🔒','#0A84FF','Privacy & Security','Face ID, App Permissions','','privacy')}
+      </div>
+      <div class="ios-group">
+        <div class="ios-row" onclick="openAndroidSystem('default_home')">
+          <div class="row-left"><div class="row-ico" style="background:#5856D6;">🏠</div><div class="row-text"><div class="row-title">Set iPhone 18 as Default Launcher</div><div class="row-sub">Apply on Infinix Hot 10 Play</div></div></div>
+          <div class="row-right">›</div>
+        </div>
+      </div>`;
+  } else if(page==='appleid'){
+    titleEl.textContent='Apple Account';
+    body.innerHTML=`
+      <div class="ios-group">
+        ${rowNav('☁️','#0A84FF','iCloud','64 GB Plan','Active','icloud')}
+        ${rowNav('🔐','#5856D6','Sign-In & Security','Face ID Protected','','privacy')}
+      </div>`;
+  } else if(page==='icloud'){
+    titleEl.textContent='iCloud Storage';
+    body.innerHTML=`<div class="ios-group">
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Photos Backup</div><div class="row-sub">Synced smoothly</div></div></div><div class="row-right">12.4 GB</div></div>
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">WhatsApp Backup</div><div class="row-sub">Encrypted</div></div></div><div class="row-right">4.2 GB</div></div>
+    </div>`;
+  } else if(page==='wifi'){
+    titleEl.textContent='Wi-Fi';
+    body.innerHTML=`
+      <div class="ios-group">
+        ${rowSwitch('📶','#0A84FF','Wi-Fi','Connect to wireless networks','wifi')}
+        ${rowNav('ℹ️','#5856D6','Home_5G_Fiber','IPv4 & DNS Config','Connected','wifi_detail')}
+      </div>
+      <div class="ios-group">
+        <div class="ios-row" onclick="openAndroidSystem('wifi')">
+          <div class="row-left"><div class="row-text"><div class="row-title">Open Real Wi-Fi Panel</div><div class="row-sub">Switch real Android Wi-Fi network</div></div></div>
+          <div class="row-right">›</div>
+        </div>
+      </div>`;
+  } else if(page==='wifi_detail'){
+    titleEl.textContent='Wi-Fi Details';
+    body.innerHTML=`<div class="ios-group">
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Configure IP</div></div></div><div class="row-right">Automatic</div></div>
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">IP Address</div></div></div><div class="row-right">192.168.1.18</div></div>
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Configure DNS</div></div></div><div class="row-right">1.1.1.1</div></div>
+    </div>`;
+  } else if(page==='bluetooth'){
+    titleEl.textContent='Bluetooth';
+    body.innerHTML=`
+      <div class="ios-group">
+        ${rowSwitch('🔵','#0A84FF','Bluetooth','AirPods & Audio Devices','bt')}
+      </div>
+      <div class="ios-group">
+        <div class="ios-row" onclick="openAndroidSystem('bluetooth')">
+          <div class="row-left"><div class="row-text"><div class="row-title">Pair New Real Device</div><div class="row-sub">Connect speakers or earbuds</div></div></div>
+          <div class="row-right">›</div>
+        </div>
+      </div>`;
+  } else if(page==='cellular'){
+    titleEl.textContent='Cellular';
+    body.innerHTML=`
+      <div class="ios-group">
+        ${rowSwitch('1️⃣','#30D158','SIM 1 (Jio 5G)','VoLTE Active','sim1')}
+        ${rowSwitch('2️⃣','#30D158','SIM 2 (Airtel 4G)','Standby','sim2')}
+        ${rowNav('🌐','#0A84FF','Voice & Data','5G Auto / 4G LTE','5G Auto','sim_voice')}
+      </div>`;
+  } else if(page==='sim_voice'){
+    titleEl.textContent='Voice & Data';
+    body.innerHTML=`<div class="ios-group">
+      <div class="ios-row" onclick="toast('5G Auto Selected')"><div class="row-left"><div class="row-text"><div class="row-title">5G Auto</div></div></div><div class="row-right">✓</div></div>
+      <div class="ios-row" onclick="toast('4G VoLTE Selected')"><div class="row-left"><div class="row-text"><div class="row-title">4G VoLTE</div></div></div><div class="row-right"></div></div>
+    </div>`;
+  } else if(page==='general'){
+    titleEl.textContent='General';
+    body.innerHTML=`
+      <div class="ios-group">
+        ${rowNav('📱','#8E8E93','About','iPhone 18 Pro Max • iOS 26','','about')}
+        ${rowNav('💾','#0A84FF','Phone Storage','64 GB (Infinix Hot 10 Play)','','storage')}
+      </div>
+      <div class="ios-group">
+        <div class="ios-row" onclick="openAndroidSystem('default_home')">
+          <div class="row-left"><div class="row-text"><div class="row-title">Default Home App</div><div class="row-sub">Select iPhone 18 Launcher</div></div></div>
+          <div class="row-right">›</div>
+        </div>
+      </div>`;
+  } else if(page==='about'){
+    titleEl.textContent='About';
+    body.innerHTML=`<div class="ios-group">
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Name</div></div></div><div class="row-right">iPhone 18 Pro Max</div></div>
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">iOS Version</div></div></div><div class="row-right">26.0 Liquid Glass</div></div>
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Hardware</div></div></div><div class="row-right">Infinix Hot 10 Play</div></div>
+    </div>`;
+  } else if(page==='storage'){
+    titleEl.textContent='Storage';
+    body.innerHTML=`<div class="ios-group">
+      <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Installed Apps</div></div></div><div class="row-right">${installedApps.length} Apps</div></div>
+      <div class="ios-row" onclick="toast('Cache Cleaned Successfully!')"><div class="row-left"><div class="row-text"><div class="row-title" style="color:var(--accent);">Clean Launcher Cache</div></div></div><div class="row-right">›</div></div>
+    </div>`;
+  } else if(page==='display'){
+    titleEl.textContent='Display & Brightness';
+    body.innerHTML=`
+      <div class="ios-group">
+        <div class="ios-row" style="flex-direction:column;align-items:stretch;">
+          <div class="slider-label"><span>☀️ Screen Brightness</span><span id="setBriVal">75%</span></div>
+          <input type="range" min="5" max="100" value="75" oninput="document.getElementById('setBriVal').textContent=this.value+'%';setRealBrightness(this.value)">
+        </div>
+        ${rowSwitch('🏝️','#5856D6','Waterdrop Dynamic Island','Show pill around notch','dynamicIsland')}
+        ${rowSwitch('🌙','#FF9F0A','Night Shift','Warm eye comfort','nightShift')}
+      </div>
+      <div class="ios-section-title">iPhone 18 Wallpapers</div>
+      <div class="ios-group">
+        <div class="ios-row" onclick="setWallpaper('default')"><div class="row-left"><div class="row-text"><div class="row-title">Liquid Glass Blue</div></div></div><div class="row-right">${state.wallpaper==='default'?'✓':''}</div></div>
+        <div class="ios-row" onclick="setWallpaper('gold')"><div class="row-left"><div class="row-text"><div class="row-title">Desert Titanium Gold</div></div></div><div class="row-right">${state.wallpaper==='gold'?'✓':''}</div></div>
+        <div class="ios-row" onclick="setWallpaper('emerald')"><div class="row-left"><div class="row-text"><div class="row-title">Deep Emerald Glass</div></div></div><div class="row-right">${state.wallpaper==='emerald'?'✓':''}</div></div>
+      </div>`;
+  } else if(page==='sound'){
+    titleEl.textContent='Sounds & Haptics';
+    body.innerHTML=`
+      <div class="ios-group">
+        <div class="ios-row" style="flex-direction:column;align-items:stretch;">
+          <div class="slider-label"><span>🔊 Media Volume</span><span id="setVolVal">70%</span></div>
+          <input type="range" min="0" max="100" value="70" oninput="document.getElementById('setVolVal').textContent=this.value+'%';setRealVolume(this.value)">
+        </div>
+        ${rowSwitch('📳','#FF2D55','System Haptics','Vibrate on tap','haptics')}
+      </div>`;
+  } else if(page==='battery'){
+    titleEl.textContent='Battery';
+    body.innerHTML=`
+      <div class="ios-group">
+        <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Current Level</div></div></div><div class="row-right">${document.getElementById('wBat').textContent}</div></div>
+        <div class="ios-row"><div class="row-left"><div class="row-text"><div class="row-title">Battery Health</div></div></div><div class="row-right" style="color:var(--green);">100% Peak</div></div>
+        <div class="ios-row" onclick="openAndroidSystem('battery')"><div class="row-left"><div class="row-text"><div class="row-title">Battery Saver Settings</div></div></div><div class="row-right">›</div></div>
+      </div>`;
+  } else if(page==='privacy'){
+    titleEl.textContent='Privacy & Security';
+    body.innerHTML=`
+      <div class="ios-group">
+        ${rowSwitch('😊','#30D158','Face ID & Passcode','Unlock protection','faceId')}
+        <div class="ios-row" onclick="openAndroidSystem('apps')"><div class="row-left"><div class="row-text"><div class="row-title">Android App Permissions</div></div></div><div class="row-right">›</div></div>
+      </div>`;
+  }
+}
+
+/* Calculator Setup */
+let calcExpr='';
+function initCalc(){
+  const keys=['C','±','%','÷','7','8','9','×','4','5','6','-','1','2','3','+','0','.','⌫','='];
+  document.getElementById('calcKeys').innerHTML=keys.map(k=>{
+    const op=['÷','×','-','+','='].includes(k);
+    const bg=op?'#FF9F0A':(['C','±','%'].includes(k)?'#A5A5A5':'#333336');
+    const col=['C','±','%'].includes(k)?'#000':'#fff';
+    return `<button onclick="calcTap('${k}')" style="height:64px;border-radius:32px;border:none;background:${bg};color:${col};font-size:24px;font-weight:600;">${k}</button>`;
+  }).join('');
+}
+function calcTap(k){
+  haptic(10);
+  if(k==='C') calcExpr='';
+  else if(k==='⌫') calcExpr=calcExpr.slice(0,-1);
+  else if(k==='='){
+    try{ calcExpr=String(Function('return '+calcExpr.replace(/×/g,'*').replace(/÷/g,'/'))()); }
+    catch(e){ calcExpr='Error'; }
